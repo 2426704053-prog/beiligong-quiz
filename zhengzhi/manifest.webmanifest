@@ -1,0 +1,17 @@
+{
+  "name": "京考政治·阅卷组",
+  "short_name": "京考政治",
+  "description": "2027 考研政治分析题 AI 批改：北京阅卷组按定原理·析材料·升华给分，金句/原理/押题随身背",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4efe4",
+  "theme_color": "#1b2436",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
