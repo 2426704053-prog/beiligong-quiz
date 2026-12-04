@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>京考政治·阅卷组 | 2027 考研政治分析题 AI 批改</title>
+<meta name="theme-color" content="#1b2436">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="京考政治">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="app">
+  <!-- ================= 侧栏 ================= -->
+  <aside class="sidebar">
+    <div class="side-brand">
+      <div class="b1">BEIJING MARKING GROUP</div>
+      <div class="b2">京考政治·阅卷组</div>
+      <div class="b3">2027 考研 · 分析题 AI 批改</div>
+    </div>
+    <nav class="nav" id="nav">
+      <button class="nav-item active" data-view="grade">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15.2 4.8l4 4L8 20H4v-4L15.2 4.8z"/><path d="M13 7l4 4"/></svg>
+        阅卷台
+      </button>
+      <button class="nav-item" data-view="paper">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+        整卷模拟
+      </button>
+      <button class="nav-item" data-view="gold">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg>
+        金句库<span class="badge" id="nav-gold-count">0</span>
+      </button>
+      <button class="nav-item" data-view="principles">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v18H6.5A2.5 2.5 0 014 18.5v-13z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+        原理库
+      </button>
+      <button class="nav-item" data-view="topics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1"/></svg>
+        押题库
+      </button>
+      <button class="nav-item" data-view="templates">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>
+        答题模板
+      </button>
+      <button class="nav-item" data-view="history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        成绩单<span class="badge" id="nav-hist-count">0</span>
+      </button>
+      <button class="nav-item" data-view="sources">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4h9l5 5v11H5V4z"/><path d="M14 4v5h5M8 13h8M8 16.5h5"/></svg>
+        资料原文
+      </button>
+      <button class="nav-item" data-view="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1 1.55V21a2 2 0 11-4 0v-.09A1.7 1.7 0 009 19.4a1.7 1.7 0 00-1.87.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.7 1.7 0 004.6 15a1.7 1.7 0 00-1.55-1H3a2 2 0 110-4h.09A1.7 1.7 0 004.6 9a1.7 1.7 0 00-.34-1.87l-.06-.06a2 2 0 112.83-2.83l.06.06A1.7 1.7 0 009 4.6h.09A1.7 1.7 0 0010.64 3V3a2 2 0 114 0v.09A1.7 1.7 0 0015.2 4.6a1.7 1.7 0 001.87-.34l.06-.06a2 2 0 112.83 2.83l-.06.06A1.7 1.7 0 0019.4 9v.09A1.7 1.7 0 0021 10.64h.09a2 2 0 110 4H21a1.7 1.7 0 00-1.6 1.27z"/></svg>
+        设置
+      </button>
+    </nav>
+    <div class="side-foot">
+      <b>严 · 准 · 狠</b><br>
+      按北京阅卷组尺度踩点给分，<br>不喂鸡汤，只给分数和改法。
+    </div>
+  </aside>
+
+  <!-- ================= 主区 ================= -->
+  <div class="main">
+    <header class="topbar">
+      <h1>京考政治·阅卷组<small>2027 考研政治分析题 · AI 批改系统</small></h1>
+      <div class="topbar-spacer"></div>
+      <div class="countdown" id="countdown">距 2027 考研初试 — 天</div>
+      <div class="status-dot" id="api-status" title="API 状态"><i></i><span>未配置 API</span></div>
+    </header>
+
+    <div class="content">
+
+      <!-- ========== 阅卷台 ========== -->
+      <section class="view active" id="view-grade">
+        <div class="grid2">
+          <div class="col-input">
+            <div class="card">
+              <div class="card-h">
+                <h2><span class="num">1</span>题目</h2>
+                <div class="grow"></div>
+                <div class="seg" id="subject-seg"></div>
+              </div>
+              <div class="field">
+                <label>材料（没有就留空）<span class="hint" style="margin-left:auto">贴原文，AI 才能判"有没有结合材料"</span></label>
+                <textarea id="in-material" rows="4" placeholder="把题目材料粘到这里……"></textarea>
+              </div>
+              <div class="field">
+                <label>设问 <span class="req">*</span><span class="hint" style="margin-left:auto">问几层答几层</span></label>
+                <textarea id="in-question" rows="3" placeholder="例如：结合材料，运用矛盾普遍性与特殊性辩证关系原理，说明为什么必须坚持具体问题具体分析。"></textarea>
+                <div class="field-actions">
+                  <button class="btn btn-sm" id="btn-ai-q">AI 押一题</button>
+                  <button class="btn btn-sm" id="btn-pick-topic">从押题库选题</button>
+                  <button class="btn btn-sm btn-ghost" id="btn-clear-q">清空题目</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h">
+                <h2><span class="num">2</span>我的答案</h2>
+                <div class="grow"></div>
+                <div class="chip" id="answer-stat">0 字 · 0 段</div>
+              </div>
+              <textarea id="in-answer" class="answer-area" placeholder="按三部曲写：&#10;【定原理】先点明原理名称，再写原理内容，最后一句接到设问上；&#10;【析材料】①②③ 分点，每点＝材料信息＋原理对应＋推论；&#10;【升华】落到方法论／意义／启示，用新时代规范话语收尾。"></textarea>
+              <div class="precheck" id="precheck"></div>
+              <div id="struct-diag" class="struct-diag"></div>
+              <div class="card-actions">
+                <button class="btn btn-primary btn-lg" id="btn-grade">开 始 阅 卷</button>
+                <button class="btn" id="btn-save-draft">存草稿</button>
+                <button class="btn btn-ghost" id="btn-demo">演示批改</button>
+                <span class="meta" id="grade-meta"></span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h">
+                <h2><span class="num">3</span>本卷阅卷依据</h2>
+                <span class="hint">按设问自动匹配资料库，随请求一起发给阅卷老师</span>
+              </div>
+              <div id="inject-list" class="hint">开始阅卷时自动匹配。</div>
+            </div>
+          </div>
+
+          <div class="col-result">
+            <div id="result-empty" class="empty">
+              <div class="big">卷面已备好，等你落笔</div>
+              <p>左边写题、写答案，点「开始阅卷」，北京阅卷组按 3 + 5 + 2 细则给分。</p>
+              <div class="steps">
+                <span><i>1</i>定原理 3 分</span>
+                <span><i>2</i>析材料 5 分</span>
+                <span><i>3</i>升华 2 分</span>
+              </div>
+              <p style="margin-top:16px;font-size:12px;color:#a19781">没有 API Key 也可以点「演示批改」看一份完整批改样例。</p>
+            </div>
+            <div id="result-body" style="display:none"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 整卷模拟 ========== -->
+      <section class="view" id="view-paper">
+        <div class="card">
+          <div class="card-h">
+            <h2>整卷模拟 · 34—38 题（满分 50）</h2>
+            <div class="grow"></div>
+            <div class="paper-timer">
+              <span id="paper-timer">00:00</span>
+              <button class="btn btn-sm" id="paper-timer-toggle">开始计时</button>
+              <button class="btn btn-sm btn-ghost" id="paper-timer-reset">归零</button>
+            </div>
+          </div>
+          <div class="hint-line" style="margin:0">一次写 5 题 → 交卷 → 逐题按北京尺度批改，再出一份卷面总评和时间分配建议。建议每题 20—22 分钟，整卷控制在 100—110 分钟。</div>
+        </div>
+        <div id="paper-slots"></div>
+        <div class="card">
+          <div class="card-actions" style="margin-top:0">
+            <button class="btn btn-primary btn-lg" id="btn-paper-grade">交 卷 批 改</button>
+            <button class="btn" id="btn-paper-expand">全部展开</button>
+            <button class="btn btn-ghost" id="btn-paper-clear">清空整卷</button>
+            <span class="meta" id="paper-progress"></span>
+          </div>
+          <div class="bar" style="margin-top:12px"><i id="paper-progress-bar" style="width:0%"></i></div>
+        </div>
+        <div id="paper-result"></div>
+      </section>
+
+      <!-- ========== 金句库 ========== -->
+      <section class="view" id="view-gold">
+        <div class="toolbar">
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="text" id="gold-search" placeholder="搜关键词：中国式现代化 / 长征 / 科技 / 青年 / 人类命运共同体……">
+          </div>
+          <select id="gold-subject" style="width:auto"></select>
+          <select id="gold-src" style="width:auto"></select>
+          <button class="btn btn-sm" id="gold-onlyfav">只看收藏</button>
+          <button class="btn btn-sm" id="gold-flash">默写模式</button>
+          <button class="btn btn-sm" id="gold-add">＋ 加金句</button>
+          <button class="btn btn-sm" id="gold-export">导出收藏</button>
+          <span class="count" id="gold-count"></span>
+        </div>
+        <div class="toolbar" id="gold-subj-chips"></div>
+        <div class="gold-grid" id="gold-grid"></div>
+        <div class="card" id="gold-add-panel" style="display:none">
+          <div class="card-h"><h2>手动加一条金句</h2></div>
+          <div class="field"><textarea id="gold-new-text" rows="3" placeholder="粘贴金句（20—160 字最好）"></textarea></div>
+          <div class="row">
+            <div class="field"><label>学科</label><select id="gold-new-subject"></select></div>
+            <div class="field"><label>标签（逗号分隔）</label><input type="text" id="gold-new-tags" placeholder="如：青年,奋斗"></div>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-primary" id="gold-save">保存到收藏</button>
+            <button class="btn btn-ghost" id="gold-cancel">取消</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 原理库 ========== -->
+      <section class="view" id="view-principles">
+        <div class="toolbar">
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="text" id="pr-search" placeholder="搜原理名或材料关键词：矛盾 / 规律 / 实践 / 新旧 / 人民……">
+          </div>
+          <button class="btn btn-sm" id="pr-expand">全部展开</button>
+          <span class="count" id="pr-count"></span>
+        </div>
+        <div class="toolbar" id="pr-subj-chips"></div>
+        <div id="principle-list"></div>
+      </section>
+
+      <!-- ========== 押题库 ========== -->
+      <section class="view" id="view-topics">
+        <div class="toolbar">
+          <span class="count">27 考研热门押题方向 · 来自大李子 & 米鹏资料，可直接开练</span>
+          <div class="grow" style="flex:1"></div>
+          <select id="topic-subject" style="width:auto"></select>
+          <span class="count" id="topic-count"></span>
+        </div>
+        <div class="topic-grid" id="topic-grid"></div>
+      </section>
+
+      <!-- ========== 答题模板 ========== -->
+      <section class="view" id="view-templates">
+        <div id="guide-root"></div>
+      </section>
+
+      <!-- ========== 成绩单 ========== -->
+      <section class="view" id="view-history">
+        <div class="stat-cards" id="stat-cards"></div>
+        <div class="chart-wrap">
+          <div class="card-h"><h2>最近 12 次得分</h2><div class="grow"></div><span class="hint">满分 10 分 · 红色虚线为北京平均分 5 分</span></div>
+          <canvas id="score-chart"></canvas>
+        </div>
+        <div id="weak-card"></div>
+        <div class="card">
+          <div class="card-h"><h2>批改记录</h2><div class="grow"></div>
+            <button class="btn btn-sm" id="hist-export">导出</button>
+            <button class="btn btn-sm btn-ghost" id="hist-clear">清空</button>
+          </div>
+          <div class="hist" id="hist-list"></div>
+        </div>
+      </section>
+
+      <!-- ========== 资料原文 ========== -->
+      <section class="view" id="view-sources">
+        <div class="warn-box" style="margin-bottom:14px">
+          这里是 6 份 PDF 里正文的原文提取（828 材料学题库与政治无关，已排除）。金句、原理、押题都由这里结构化而来。
+        </div>
+        <div class="src-list" id="src-list"></div>
+        <div class="src-text" id="src-view">点上面任意一份资料开始阅读。</div>
+      </section>
+
+      <!-- ========== 设置 ========== -->
+      <section class="view" id="view-settings">
+        <div class="settings-grid">
+          <div class="card">
+            <div class="card-h"><h2>AI 接口</h2><div class="grow"></div><span class="chip ink">DeepSeek</span></div>
+            <div class="set-row">
+              <label>API Key</label>
+              <div class="ctl">
+                <div style="display:flex;gap:6px">
+                  <input type="password" id="set-key" placeholder="sk-……（只存在你本机的 localStorage）" style="flex:1">
+                  <button class="btn btn-sm" id="btn-show-key" type="button">显示</button>
+                </div>
+                <div class="hint-line">到 platform.deepseek.com 创建。不会上传到任何服务器，只在本机代理里转发。</div>
+              </div>
+            </div>
+            <div class="set-row">
+              <label>Base URL</label>
+              <div class="ctl"><input type="text" id="set-base" placeholder="https://api.deepseek.com"></div>
+            </div>
+            <div class="set-row">
+              <label>模型</label>
+              <div class="ctl">
+                <select id="set-model">
+                  <option value="deepseek-chat">deepseek-chat（快，适合批改）</option>
+                  <option value="deepseek-reasoner">deepseek-reasoner（推理更强，更慢更贵）</option>
+                </select>
+              </div>
+            </div>
+            <div class="set-row">
+              <label>连接方式</label>
+              <div class="ctl">
+                <select id="set-mode">
+                  <option value="auto">自动（本机走代理，线上走直连）</option>
+                  <option value="proxy">本地代理（双击 启动.bat 时用）</option>
+                  <option value="direct">浏览器直连（部署到 GitHub Pages 后用）</option>
+                </select>
+                <div class="hint-line" id="mode-hint"></div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="set-row" style="flex:1">
+                <label>温度</label>
+                <div class="ctl"><input type="number" id="set-temp" min="0" max="1.5" step="0.1"></div>
+              </div>
+              <div class="set-row" style="flex:1">
+                <label>最大 tokens</label>
+                <div class="ctl"><input type="number" id="set-maxtok" min="512" max="8192" step="128"></div>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn" id="btn-test">测试连接</button>
+              <button class="btn btn-primary" id="btn-save-set">保存设置</button>
+              <span class="meta" id="test-out"></span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h2>阅卷尺度</h2></div>
+            <div class="field">
+              <label>严格度</label>
+              <div class="seg" id="set-strictness"></div>
+              <div class="hint-line" id="strict-desc"></div>
+            </div>
+            <div class="field">
+              <label>附加要求（会写进阅卷老师的系统提示）</label>
+              <textarea id="set-extra" rows="4" placeholder="例如：我更在意"析材料"这一项，请把材料咬合的问题讲透；或者：先别给范文，让我自己改。"></textarea>
+            </div>
+            <div class="field">
+              <label style="cursor:pointer">
+                <input type="checkbox" id="set-demo" style="width:auto;margin-right:6px">
+                演示模式（不调用 API，直接返回样例批改）
+              </label>
+            </div>
+            <div class="field">
+              <label style="cursor:pointer">
+                <input type="checkbox" id="set-reasoning" style="width:auto;margin-right:6px">
+                显示模型思考过程（deepseek-reasoner 有效）
+              </label>
+            </div>
+            <div class="hint-line" id="set-model-note"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h2>数据管理</h2></div>
+            <div class="card-actions" style="margin-top:0">
+              <button class="btn" id="btn-export">导出全部（金句＋成绩单）</button>
+              <button class="btn" id="btn-import">导入 JSON</button>
+              <input type="file" id="file-import" accept=".json" style="display:none">
+            </div>
+            <div class="hint-line" style="margin-top:10px">数据只存在本浏览器 localStorage。换电脑、清缓存前记得导出。</div>
+            <hr style="border:0;border-top:1px dashed var(--line);margin:16px 0">
+            <button class="btn btn-ghost" id="btn-wipe" style="color:var(--red)">清空本机全部数据</button>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h2>安装到手机桌面</h2></div>
+            <div class="kv-list">
+              <div class="kv-item"><span class="k">iPhone</span><span>Safari 打开网址 → 底部分享按钮 → 「添加到主屏幕」</span></div>
+              <div class="kv-item"><span class="k">安卓</span><span>浏览器右上菜单 → 「安装应用 / 添加到主屏幕」</span></div>
+              <div class="kv-item"><span class="k">好处</span><span>像 App 一样全屏打开，金句/原理/押题断网也能看（批改仍需联网）</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h2>关于这套系统</h2></div>
+            <div class="kv-list">
+              <div class="kv-item"><span class="k">阅卷尺度</span><span>北京考区分析题按 3（定原理）＋5（析材料）＋2（升华）踩点给分，全市均分约 5 分。</span></div>
+              <div class="kv-item"><span class="k">知识来源</span><span>27 考研大李子《分析题思维觉醒》必背原理素材／必背内容／拓展背诵、米鹏魔笛 16 题小押题、习近平党建思想专题。</span></div>
+              <div class="kv-item"><span class="k">适用</span><span>2027 考研政治分析题 34—38 题（每题 10 分），北京考区尺度。</span></div>
+              <div class="kv-item"><span class="k">提醒</span><span>AI 批改是"陪练"，不是"标准答案"。真正踩分点以当年官方评分细则为准。</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+<div class="loading-mask" id="loading"><div class="loading-box"><div class="t">阅卷中…</div><div class="bar"><i></i></div><div class="hint" id="loading-hint" style="margin-top:10px;font-size:12px"></div></div></div>
+
+<script src="assets/data.js"></script>
+<script src="assets/sources.js"></script>
+<script src="assets/guide.js"></script>
+<script src="assets/prompts.js"></script>
+<script src="assets/store.js"></script>
+<script src="assets/api.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
