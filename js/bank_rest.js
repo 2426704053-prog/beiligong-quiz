@@ -18581,7 +18581,7 @@ window.QUESTION_BANK = (window.QUESTION_BANK || []).concat(
   "style": "模拟卷"
  },
  {
-  "chapter": "第二章 金属材料",
+  "chapter": "第七章 材科基",
   "type": "short",
   "difficulty": 3,
   "stem": "二次再结晶的驱动力是______降低，而不是应变能；发生条件是正常晶粒长大被______阻碍。",
