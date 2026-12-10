@@ -4346,6 +4346,10 @@
   }
   // 按 150 分卷面重新分配某套卷的分值（客观 2/题、填空 2/题、简答均分剩余分）
   function paperPointsFor(qs) {
+    // 若整卷每题都带 points（如「828猜题卷」），直接按题给分，保证卷面总分精确
+    if (qs.length && qs.every(function (q) { return q && Number(q.points) > 0; })) {
+      return qs.map(function (q) { return Number(q.points); });
+    }
     var obj = 0, fill = 0, subj = 0;
     qs.forEach(function (q) {
       if (q.type === "single" || q.type === "judge") obj += 2;
